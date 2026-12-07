@@ -67,7 +67,7 @@ const settingsQuery = {
 const tokenQuery = {
   queryKey: ["telephony_settings", "token"],
   queryFn: async () => {
-    const { data, error } = await supabase.rpc("get_telephony_token");
+    const { data, error } = await (supabase.rpc as unknown as (fn: string) => Promise<{ data: string | null; error: unknown }>)("get_telephony_token");
     if (!error) return data ?? "";
     // ბაზის 0006 განახლებამდე ფუნქცია ჯერ არ არსებობს — ძველი გზა
     const { data: row } = await supabase
