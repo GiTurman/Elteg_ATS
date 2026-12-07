@@ -102,7 +102,7 @@ function SyncNowButton() {
 }
 
 function DashboardPage() {
-  const { role, isTechnician, userId, profile } = useCurrentUser();
+  const { role, isTechnician, isDispatcher, userId, profile } = useCurrentUser();
   const { data: calls = [] } = useQuery(callsQuery);
   const { data: objects = [] } = useQuery(objectsQuery);
   const { data: staff = [] } = useQuery(staffQuery);
@@ -130,7 +130,7 @@ function DashboardPage() {
     <AppShell
       title={`მოგესალმებით, ${profile?.full_name || "მომხმარებელო"}`}
       subtitle={`როლი: ${roleLabel[role]}`}
-      actions={role === "dispatcher" || role === "manager" ? <SyncNowButton /> : undefined}
+      actions={isDispatcher ? <SyncNowButton /> : undefined}
     >
       <div
         className={`grid gap-3 sm:grid-cols-2 ${isTechnician ? "xl:grid-cols-4" : "xl:grid-cols-5"}`}
