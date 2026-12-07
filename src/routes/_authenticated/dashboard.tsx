@@ -1,4 +1,8 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertTriangle, CalendarClock, PhoneCall, PhoneMissed, Wrench } from "lucide-react";
 
@@ -69,6 +73,34 @@ function StatCard({
   );
 }
 
+function SyncNowButton() {
+  const [loading, setLoading] = useState(false);
+  const run = async () => {
+    setLoading(true);
+    try {
+      const { data } = await supabase.auth.getSession();
+      const accessToken = data.session?.access_token;
+      const res = await fetch("/api/bridge/sync-now", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ dry_run: false }),
+      });
+      const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (json.ok === true) toast.success("სინქი გაეშვა");
+      else toast.error(json.error || `შეცდომა (${res.status})`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "შეცდომა");
+    } finally {
+      setLoading(false);
+    }
+  };
+  return (
+    <Button size="sm" onClick={run} disabled={loading}>
+      {loading ? "მიმდინარეობს..." : "სინქ ახლა"}
+    </Button>
+  );
+}
+
 function DashboardPage() {
   const { role, isTechnician, userId, profile } = useCurrentUser();
   const { data: calls = [] } = useQuery(callsQuery);
@@ -98,6 +130,7 @@ function DashboardPage() {
     <AppShell
       title={`მოგესალმებით, ${profile?.full_name || "მომხმარებელო"}`}
       subtitle={`როლი: ${roleLabel[role]}`}
+      actions={role === "dispatcher" || role === "manager" ? <SyncNowButton /> : undefined}
     >
       <div
         className={`grid gap-3 sm:grid-cols-2 ${isTechnician ? "xl:grid-cols-4" : "xl:grid-cols-5"}`}

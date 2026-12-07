@@ -29,6 +29,9 @@ import { Route as AuthenticatedTelephonyRouteImport } from './routes/_authentica
 import { Route as AuthenticatedUsersRouteImport } from './routes/_authenticated/users'
 import { Route as AuthenticatedCallsIndexRouteImport } from './routes/_authenticated/calls.index'
 import { Route as AuthenticatedCallsCallIdRouteImport } from './routes/_authenticated/calls.$callId'
+import { Route as ApiBridgeSyncNowRouteImport } from './routes/api/bridge/sync-now'
+import { Route as ApiPublicBridgeExportRouteImport } from './routes/api/public/bridge/export'
+import { Route as ApiPublicBridgeImportRouteImport } from './routes/api/public/bridge/import'
 import { Route as ApiPublicTelephonyOnDutyRouteImport } from './routes/api/public/telephony/on-duty'
 import { Route as ApiPublicTelephonyPbxConfigRouteImport } from './routes/api/public/telephony/pbx-config'
 import { Route as ApiPublicTelephonyPbxHelloRouteImport } from './routes/api/public/telephony/pbx-hello'
@@ -136,6 +139,21 @@ const AuthenticatedCallsCallIdRoute =
     path: '/calls/$callId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiBridgeSyncNowRoute = ApiBridgeSyncNowRouteImport.update({
+  id: '/api/bridge/sync-now',
+  path: '/api/bridge/sync-now',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicBridgeExportRoute = ApiPublicBridgeExportRouteImport.update({
+  id: '/api/public/bridge/export',
+  path: '/api/public/bridge/export',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicBridgeImportRoute = ApiPublicBridgeImportRouteImport.update({
+  id: '/api/public/bridge/import',
+  path: '/api/public/bridge/import',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicTelephonyOnDutyRoute =
   ApiPublicTelephonyOnDutyRouteImport.update({
     id: '/api/public/telephony/on-duty',
@@ -180,7 +198,10 @@ export interface FileRoutesByFullPath {
   '/telephony': typeof AuthenticatedTelephonyRoute
   '/users': typeof AuthenticatedUsersRoute
   '/calls/$callId': typeof AuthenticatedCallsCallIdRoute
+  '/api/bridge/sync-now': typeof ApiBridgeSyncNowRoute
   '/calls/': typeof AuthenticatedCallsIndexRoute
+  '/api/public/bridge/export': typeof ApiPublicBridgeExportRoute
+  '/api/public/bridge/import': typeof ApiPublicBridgeImportRoute
   '/api/public/telephony/on-duty': typeof ApiPublicTelephonyOnDutyRoute
   '/api/public/telephony/pbx-config': typeof ApiPublicTelephonyPbxConfigRoute
   '/api/public/telephony/pbx-hello': typeof ApiPublicTelephonyPbxHelloRoute
@@ -205,7 +226,10 @@ export interface FileRoutesByTo {
   '/telephony': typeof AuthenticatedTelephonyRoute
   '/users': typeof AuthenticatedUsersRoute
   '/calls/$callId': typeof AuthenticatedCallsCallIdRoute
+  '/api/bridge/sync-now': typeof ApiBridgeSyncNowRoute
   '/calls': typeof AuthenticatedCallsIndexRoute
+  '/api/public/bridge/export': typeof ApiPublicBridgeExportRoute
+  '/api/public/bridge/import': typeof ApiPublicBridgeImportRoute
   '/api/public/telephony/on-duty': typeof ApiPublicTelephonyOnDutyRoute
   '/api/public/telephony/pbx-config': typeof ApiPublicTelephonyPbxConfigRoute
   '/api/public/telephony/pbx-hello': typeof ApiPublicTelephonyPbxHelloRoute
@@ -232,7 +256,10 @@ export interface FileRoutesById {
   '/_authenticated/telephony': typeof AuthenticatedTelephonyRoute
   '/_authenticated/users': typeof AuthenticatedUsersRoute
   '/_authenticated/calls/$callId': typeof AuthenticatedCallsCallIdRoute
+  '/api/bridge/sync-now': typeof ApiBridgeSyncNowRoute
   '/_authenticated/calls/': typeof AuthenticatedCallsIndexRoute
+  '/api/public/bridge/export': typeof ApiPublicBridgeExportRoute
+  '/api/public/bridge/import': typeof ApiPublicBridgeImportRoute
   '/api/public/telephony/on-duty': typeof ApiPublicTelephonyOnDutyRoute
   '/api/public/telephony/pbx-config': typeof ApiPublicTelephonyPbxConfigRoute
   '/api/public/telephony/pbx-hello': typeof ApiPublicTelephonyPbxHelloRoute
@@ -259,7 +286,10 @@ export interface FileRouteTypes {
     | '/telephony'
     | '/users'
     | '/calls/$callId'
+    | '/api/bridge/sync-now'
     | '/calls/'
+    | '/api/public/bridge/export'
+    | '/api/public/bridge/import'
     | '/api/public/telephony/on-duty'
     | '/api/public/telephony/pbx-config'
     | '/api/public/telephony/pbx-hello'
@@ -284,7 +314,10 @@ export interface FileRouteTypes {
     | '/telephony'
     | '/users'
     | '/calls/$callId'
+    | '/api/bridge/sync-now'
     | '/calls'
+    | '/api/public/bridge/export'
+    | '/api/public/bridge/import'
     | '/api/public/telephony/on-duty'
     | '/api/public/telephony/pbx-config'
     | '/api/public/telephony/pbx-hello'
@@ -310,7 +343,10 @@ export interface FileRouteTypes {
     | '/_authenticated/telephony'
     | '/_authenticated/users'
     | '/_authenticated/calls/$callId'
+    | '/api/bridge/sync-now'
     | '/_authenticated/calls/'
+    | '/api/public/bridge/export'
+    | '/api/public/bridge/import'
     | '/api/public/telephony/on-duty'
     | '/api/public/telephony/pbx-config'
     | '/api/public/telephony/pbx-hello'
@@ -321,6 +357,9 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ApiBridgeSyncNowRoute: typeof ApiBridgeSyncNowRoute
+  ApiPublicBridgeExportRoute: typeof ApiPublicBridgeExportRoute
+  ApiPublicBridgeImportRoute: typeof ApiPublicBridgeImportRoute
   ApiPublicTelephonyOnDutyRoute: typeof ApiPublicTelephonyOnDutyRoute
   ApiPublicTelephonyPbxConfigRoute: typeof ApiPublicTelephonyPbxConfigRoute
   ApiPublicTelephonyPbxHelloRoute: typeof ApiPublicTelephonyPbxHelloRoute
@@ -469,6 +508,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCallsCallIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/bridge/sync-now': {
+      id: '/api/bridge/sync-now'
+      path: '/api/bridge/sync-now'
+      fullPath: '/api/bridge/sync-now'
+      preLoaderRoute: typeof ApiBridgeSyncNowRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/bridge/export': {
+      id: '/api/public/bridge/export'
+      path: '/api/public/bridge/export'
+      fullPath: '/api/public/bridge/export'
+      preLoaderRoute: typeof ApiPublicBridgeExportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/bridge/import': {
+      id: '/api/public/bridge/import'
+      path: '/api/public/bridge/import'
+      fullPath: '/api/public/bridge/import'
+      preLoaderRoute: typeof ApiPublicBridgeImportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/telephony/on-duty': {
       id: '/api/public/telephony/on-duty'
       path: '/api/public/telephony/on-duty'
@@ -547,6 +607,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  ApiBridgeSyncNowRoute: ApiBridgeSyncNowRoute,
+  ApiPublicBridgeExportRoute: ApiPublicBridgeExportRoute,
+  ApiPublicBridgeImportRoute: ApiPublicBridgeImportRoute,
   ApiPublicTelephonyOnDutyRoute: ApiPublicTelephonyOnDutyRoute,
   ApiPublicTelephonyPbxConfigRoute: ApiPublicTelephonyPbxConfigRoute,
   ApiPublicTelephonyPbxHelloRoute: ApiPublicTelephonyPbxHelloRoute,
