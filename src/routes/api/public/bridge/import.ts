@@ -4,9 +4,9 @@ import { chunk, groupByKeys, normName, parsePackageCalls, pickPackageId } from "
 import { safeEqual } from "@/lib/telephony";
 
 // POST /api/public/bridge/import  (Hub → ძველი აპი, ყოველ 15 წუთში)
-// სათაური: x-bridge-token (გარემოს ცვლადი BRIDGE_TOKEN). სხეული: { dry_run?, clients[], objects[] } — Hub-ის სრული სურათი.
-// Hub-ის service_objects → clients, service_units → objects. არასოდეს შლის; არააქტიურს აფიქსირებს is_active=false-ით.
-// არსებულ, ჯერ არშეკავშირებულ ჩანაწერს ამოიცნობს: კლიენტს ს/კ-ით ან სახელით, ობიექტს elevator_code-ით; დანარჩენს ამატებს.
+// სათაური: x-bridge-token (გარემოს ცვლადი BRIDGE_TOKEN). სხეული: { dry_run?, clients[], objects[], teams[] } — Hub-ის სრული სურათი.
+// Hub-ის service_objects → clients, service_units → objects, ბრიგადები → teams. არასოდეს შლის; არააქტიურს აფიქსირებს is_active=false-ით.
+// არსებულ, ჯერ არშეკავშირებულ ჩანაწერს ამოიცნობს: კლიენტს ს/კ-ით ან სახელით, ობიექტს elevator_code-ით, ბრიგადას სახელით; დანარჩენს ამატებს.
 
 const json = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { "cache-control": "no-store" } });
@@ -34,6 +34,14 @@ type HubUnit = {
   name: string;
   address: string;
 };
+type HubTeam = {
+  hub_team_id: string;
+  name: string;
+  description: string | null;
+  phone: string | null;
+  is_active: boolean;
+  members: { full_name: string; phone: string | null }[] | null;
+};
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = any;
@@ -47,7 +55,12 @@ export const Route = createFileRoute("/api/public/bridge/import")({
         if (!expected || !provided || !safeEqual(provided, expected)) {
           return json({ ok: false, error: "unauthorized" }, 401);
         }
-        let body: { dry_run?: boolean; clients?: HubClient[]; objects?: HubUnit[] };
+        let body: {
+          dry_run?: boolean;
+          clients?: HubClient[];
+          objects?: HubUnit[];
+          teams?: HubTeam[];
+        };
         try {
           body = await request.json();
         } catch {
@@ -55,6 +68,7 @@ export const Route = createFileRoute("/api/public/bridge/import")({
         }
         const hubClients = Array.isArray(body.clients) ? body.clients : [];
         const hubUnits = Array.isArray(body.objects) ? body.objects : [];
+        const hubTeams = Array.isArray(body.teams) ? body.teams : [];
         // დაცვა ცარიელი/დაზიანებული ექსპორტისგან
         if (hubClients.length === 0) return json({ ok: false, error: "empty_snapshot" }, 400);
         const dry = body.dry_run === true;
@@ -127,10 +141,13 @@ export const Route = createFileRoute("/api/public/bridge/import")({
             }
           }
 
-          // ---- ობიექტები (ლიფტები) ----
+          // ---- ობიექტები (ლიფტები) + ბრიგადები (teams) ----
           let objUpdates = 0;
           let objInserts = 0;
           let objLinkedNew = 0;
+          let teamUpdates = 0;
+          let teamInserts = 0;
+          let teamLinkedNew = 0;
           if (!dry) {
             const { data: cl } = await db.from("clients").select("id, hub_object_id, name");
             const clientByHub = new Map<string, { id: string; name: string }>();
@@ -186,6 +203,56 @@ export const Route = createFileRoute("/api/public/bridge/import")({
             }
             objUpdates = upd.length;
             objInserts = ins.length;
+
+            // ბრიგადები
+            const { data: tms, error: e3 } = await db
+              .from("teams")
+              .select("id, hub_team_id, name");
+            if (e3) throw e3;
+            const teamByHub = new Map<string, string>();
+            const teamUnlinkedByName = new Map<string, string>();
+            for (const t of tms ?? []) {
+              if (t.hub_team_id) teamByHub.set(t.hub_team_id, t.id);
+              else teamUnlinkedByName.set(normName(t.name), t.id);
+            }
+            const teamUsed = new Set(teamByHub.values());
+            const tUpd: Record<string, unknown>[] = [];
+            const tIns: Record<string, unknown>[] = [];
+            for (const h of hubTeams) {
+              const membersNote = (h.members ?? [])
+                .map((m) => m.full_name + (m.phone ? ` (${m.phone})` : ""))
+                .filter(Boolean)
+                .join(", ");
+              const row: Record<string, unknown> = {
+                hub_team_id: h.hub_team_id,
+                name: h.name,
+                is_active: h.is_active,
+              };
+              if (h.description) row["description"] = h.description;
+              if (h.phone) row["phone"] = h.phone;
+              if (membersNote) row["members_note"] = membersNote;
+              let id = teamByHub.get(h.hub_team_id);
+              if (!id) {
+                const cand = teamUnlinkedByName.get(normName(h.name));
+                if (cand && !teamUsed.has(cand)) {
+                  id = cand;
+                  teamUsed.add(cand);
+                  teamLinkedNew++;
+                }
+              }
+              if (id) tUpd.push({ ...row, id });
+              else tIns.push(row);
+            }
+            for (const part of groupByKeys(tUpd).flatMap((g) => chunk(g, 100))) {
+              const { error } = await db.from("teams").upsert(part, { onConflict: "id" });
+              if (error) throw error;
+            }
+            for (const part of groupByKeys(tIns).flatMap((g) => chunk(g, 100))) {
+              const { error } = await db.from("teams").insert(part);
+              if (error) throw error;
+            }
+            teamUpdates = tUpd.length;
+            teamInserts = tIns.length;
           }
 
           return json({
@@ -199,6 +266,9 @@ export const Route = createFileRoute("/api/public/bridge/import")({
             objects: dry
               ? { note: "dry_run — ობიექტები არ მუშავდება, სანამ კლიენტები არ ჩაიწერება" }
               : { updated: objUpdates, inserted: objInserts, linked_existing: objLinkedNew },
+            teams: dry
+              ? { note: "dry_run — ბრიგადები არ მუშავდება" }
+              : { updated: teamUpdates, inserted: teamInserts, linked_existing: teamLinkedNew },
           });
         } catch (e) {
           console.error("[bridge/import] failed", e);
