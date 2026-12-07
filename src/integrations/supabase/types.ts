@@ -45,6 +45,7 @@ export type Database = {
           updated_at: string
           wait_seconds: number | null
         }
+        ComputedFields: never
         Insert: {
           agent_extension?: string | null
           agent_profile_id?: string | null
@@ -152,6 +153,7 @@ export type Database = {
           created_at: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           author_id?: string | null
           author_name?: string | null
@@ -187,6 +189,7 @@ export type Database = {
           note: string | null
           status: Database["public"]["Enums"]["call_status"]
         }
+        ComputedFields: never
         Insert: {
           call_id: string
           changed_at?: string
@@ -217,12 +220,14 @@ export type Database = {
         Row: {
           address: string | null
           cabin_phone: string | null
+          calls_mode: string | null
           contact_person: string | null
           contact_phone_2: string | null
           created_at: string
           currency: string | null
           device_count: string | null
           email: string | null
+          hub_object_id: string | null
           id: string
           included_calls: number | null
           is_active: boolean
@@ -233,15 +238,18 @@ export type Database = {
           service_note: string | null
           tax_id: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           cabin_phone?: string | null
+          calls_mode?: string | null
           contact_person?: string | null
           contact_phone_2?: string | null
           created_at?: string
           currency?: string | null
           device_count?: string | null
           email?: string | null
+          hub_object_id?: string | null
           id?: string
           included_calls?: number | null
           is_active?: boolean
@@ -255,12 +263,14 @@ export type Database = {
         Update: {
           address?: string | null
           cabin_phone?: string | null
+          calls_mode?: string | null
           contact_person?: string | null
           contact_phone_2?: string | null
           created_at?: string
           currency?: string | null
           device_count?: string | null
           email?: string | null
+          hub_object_id?: string | null
           id?: string
           included_calls?: number | null
           is_active?: boolean
@@ -294,6 +304,7 @@ export type Database = {
           service_call_id: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           call_log_id?: string | null
           caller_number?: string | null
@@ -357,6 +368,7 @@ export type Database = {
           client_phone: string | null
           created_at: string
           elevator_code: string
+          hub_unit_id: string | null
           id: string
           last_maintenance_date: string | null
           maintenance_interval_months: number
@@ -367,6 +379,7 @@ export type Database = {
           serial_number: string | null
           under_contract: boolean
         }
+        ComputedFields: never
         Insert: {
           address: string
           client_id?: string | null
@@ -374,6 +387,7 @@ export type Database = {
           client_phone?: string | null
           created_at?: string
           elevator_code: string
+          hub_unit_id?: string | null
           id?: string
           last_maintenance_date?: string | null
           maintenance_interval_months?: number
@@ -391,6 +405,7 @@ export type Database = {
           client_phone?: string | null
           created_at?: string
           elevator_code?: string
+          hub_unit_id?: string | null
           id?: string
           last_maintenance_date?: string | null
           maintenance_interval_months?: number
@@ -422,6 +437,7 @@ export type Database = {
           profile_id: string
           starts_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -452,6 +468,25 @@ export type Database = {
           },
         ]
       }
+      pbx_secrets: {
+        Row: {
+          id: number
+          sip_secret: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          sip_secret?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: number
+          sip_secret?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -462,6 +497,7 @@ export type Database = {
           is_active: boolean
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -513,6 +549,7 @@ export type Database = {
           status: Database["public"]["Enums"]["call_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address: string
           assigned_team_id?: string | null
@@ -606,38 +643,66 @@ export type Database = {
       }
       tariff_packages: {
         Row: {
+          after_hours_service: boolean
+          calls_mode: string | null
           code: string | null
           created_at: string
+          currency: string
           description: string | null
+          entrapment_response: string | null
           id: string
+          included_calls: number | null
           included_services: string | null
           is_active: boolean
           name: string
+          planned_visits: number | null
+          price_list: string | null
           price_monthly: number
+          response_minutes_after: number | null
+          response_minutes_work: number | null
           response_sla_hours: number | null
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
+          after_hours_service?: boolean
+          calls_mode?: string | null
           code?: string | null
           created_at?: string
+          currency?: string
           description?: string | null
+          entrapment_response?: string | null
           id?: string
+          included_calls?: number | null
           included_services?: string | null
           is_active?: boolean
           name: string
+          planned_visits?: number | null
+          price_list?: string | null
           price_monthly?: number
+          response_minutes_after?: number | null
+          response_minutes_work?: number | null
           response_sla_hours?: number | null
           sort_order?: number
         }
         Update: {
+          after_hours_service?: boolean
+          calls_mode?: string | null
           code?: string | null
           created_at?: string
+          currency?: string
           description?: string | null
+          entrapment_response?: string | null
           id?: string
+          included_calls?: number | null
           included_services?: string | null
           is_active?: boolean
           name?: string
+          planned_visits?: number | null
+          price_list?: string | null
           price_monthly?: number
+          response_minutes_after?: number | null
+          response_minutes_work?: number | null
           response_sla_hours?: number | null
           sort_order?: number
         }
@@ -649,6 +714,7 @@ export type Database = {
           profile_id: string
           team_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           profile_id: string
@@ -680,24 +746,31 @@ export type Database = {
         Row: {
           created_at: string
           description: string | null
+          hub_team_id: string | null
           id: string
           is_active: boolean
+          members_note: string | null
           name: string
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
+          hub_team_id?: string | null
           id?: string
           is_active?: boolean
+          members_note?: string | null
           name: string
           phone?: string | null
         }
         Update: {
           created_at?: string
           description?: string | null
+          hub_team_id?: string | null
           id?: string
           is_active?: boolean
+          members_note?: string | null
           name?: string
           phone?: string | null
         }
@@ -712,6 +785,7 @@ export type Database = {
           updated_at: string
           webhook_token: string
         }
+        ComputedFields: never
         Insert: {
           answer_sla_seconds?: number
           id?: number
@@ -736,6 +810,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -760,6 +835,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_admin: { Args: { _user_id: string }; Returns: boolean }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
       match_caller: {
         Args: { _phone: string }
@@ -770,8 +846,10 @@ export type Database = {
         }[]
       }
       normalize_ge_phone: { Args: { _phone: string }; Returns: string }
-      get_telephony_token: { Args: never; Returns: string }
-      regenerate_telephony_token: { Args: never; Returns: string }
+      regenerate_telephony_token: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       set_operator_contact: {
         Args: { _extension: string; _phone: string; _profile_id: string }
         Returns: undefined
